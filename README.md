@@ -1,131 +1,385 @@
-# VetCare — Sistema Integral de Gestión para Clínica Veterinaria (v1 SDD)
+<div align="center">
 
-Sistema distribuido basado en microservicios con **Java 17**, **Spring Boot 4.1.2**, **MongoDB Atlas**, **Spring Security OAuth2 Resource Server (JWT HS256)**, **OpenAPI 3 / Swagger UI**, **JUnit 5 + Mockito** y un frontend monolítico en **Thymeleaf + Bootstrap 5 + Chart.js**.
+# 🐾 VetCare
 
-Implementa las **80 Historias de Usuario (HU-001 a HU-080)** y las **4 Reglas de Negocio transversales (RN-01 a RN-04)** especificadas en `docs/specs/HU-VetCare-SDD.md`.
+### Sistema integral de gestión para clínicas veterinarias basado en microservicios
+
+Desde que el propietario pide una cita hasta que paga la factura, todo en un solo sistema<br>
+con una **historia clínica única por mascota**.
+
+![Java](https://img.shields.io/badge/Java-17-E76F00?logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.1-6DB33F?logo=springboot&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white)
+![Thymeleaf](https://img.shields.io/badge/Thymeleaf-Bootstrap_5-005F0F?logo=thymeleaf&logoColor=white)
+![JWT](https://img.shields.io/badge/Seguridad-JWT-000000?logo=jsonwebtokens&logoColor=white)
+![Render](https://img.shields.io/badge/Despliegue-Render-46E3B7?logo=render&logoColor=black)
+
+**[🌐 Ver la demo en línea](https://vetcare-uts.onrender.com)** · [Capturas](#-capturas) · [Arquitectura](#-arquitectura) · [Ejecutar en local](#-ejecución-local) · [Despliegue](#-despliegue-en-render)
+
+<img src="docs/capturas/landing-inicio.png" alt="Página de inicio de VetCare" width="900">
+
+</div>
+
+> [!NOTE]
+> La demo está en el plan gratuito de Render: los servicios se duermen tras 15 minutos sin uso.
+> Si al iniciar sesión aparece "Credenciales inválidas", espera 1–2 minutos a que despierten y vuelve a intentar.
 
 ---
 
-## 1. Arquitectura de Módulos y Puertos
+## 📑 Contenido
 
-| Módulo Maven | Puerto | Base de Datos MongoDB | Responsabilidad Principal | Swagger UI |
+- [El problema](#-el-problema)
+- [Funcionalidades](#-funcionalidades)
+- [Capturas](#-capturas)
+- [Reglas de negocio](#-reglas-de-negocio)
+- [Arquitectura](#-arquitectura)
+- [Tecnologías](#-tecnologías)
+- [Estructura del proyecto](#-estructura-del-proyecto)
+- [Ejecución local](#-ejecución-local)
+- [Usuarios de prueba](#-usuarios-de-prueba)
+- [Despliegue en Render](#-despliegue-en-render)
+- [Pruebas](#-pruebas)
+- [Metodología](#-metodología-scrum--sdd)
+- [Equipo](#-equipo)
+
+---
+
+## 🩺 El problema
+
+En muchas clínicas veterinarias la agenda se lleva en cuadernos, la historia clínica en papel y la farmacia sin control de lotes. Eso provoca:
+
+| Problema | Consecuencia |
+|---|---|
+| 📅 Citas sin control de cupos | Citas cruzadas y veterinarios sobrecargados |
+| 💉 Vacunas sin esquema | Dosis olvidadas y sin recordatorios |
+| 💊 Despachos sin fórmula vigente | Riesgo para la salud de la mascota |
+| 📦 Inventario desactualizado | Medicamentos vencidos y faltantes |
+| 🧾 Servicios desconectados | Facturas incompletas |
+
+**VetCare** conecta todas las áreas de la clínica sobre la misma información:
+
+```
+Cita  →  Consulta  →  Laboratorio  →  Fórmula  →  Hospitalización (opcional)  →  Facturación
+```
+
+---
+
+## ✨ Funcionalidades
+
+El sistema maneja **10 roles**; cada uno ve en su menú solo lo que le corresponde.
+
+| Rol | Qué puede hacer |
+|---|---|
+| 🛡️ **Administrador** | Usuarios, tarifas, horarios y cupos; tablero de indicadores con Chart.js |
+| 🛎️ **Recepcionista** | Propietarios, mascotas, agenda de citas con cupos y check-in a sala |
+| 🩺 **Veterinario** | Consulta, órdenes de laboratorio, fórmulas con alerta de alergias, vacunas y hospitalización |
+| 🧑‍⚕️ **Auxiliar** | Signos vitales y evolución de pacientes hospitalizados |
+| 🧪 **Laboratorio** | Órdenes priorizadas (urgentes primero) y registro de resultados |
+| 💊 **Farmacia** | Inventario por lotes, despacho FEFO, kardex, proveedores y órdenes de compra |
+| ✂️ **Peluquería** | Agenda propia con cupos para baño y estética |
+| 💵 **Cajero** | Factura consolidada, descuentos, pagos mixtos, abonos y caja diaria |
+| 🏠 **Propietario** | Portal web: mascotas, carné de vacunas, fórmulas, resultados, citas y facturas |
+| 🚚 **Proveedor** | Consulta y confirma sus órdenes de compra |
+
+---
+
+## 📸 Capturas
+
+### Página pública
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/capturas/landing-servicios.png" alt="Servicios clínicos"><p align="center"><b>Servicios clínicos</b></p></td>
+    <td width="50%"><img src="docs/capturas/landing-flujo.png" alt="Flujo de atención"><p align="center"><b>Flujo de atención en 6 etapas</b></p></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/capturas/login.png" alt="Inicio de sesión"><p align="center"><b>Inicio de sesión con acceso rápido para los 10 roles</b></p></td>
+  </tr>
+</table>
+
+### Recepción
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/capturas/recepcion-agenda.png" alt="Agenda de citas"><p align="center"><b>Agenda de citas con cupos (RN-03)</b></p></td>
+    <td width="50%"><img src="docs/capturas/recepcion-mascotas.png" alt="Mascotas"><p align="center"><b>Mascotas con alergias resaltadas (RN-02)</b></p></td>
+  </tr>
+</table>
+
+### Atención clínica
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/capturas/veterinario-agenda.png" alt="Agenda del veterinario"><p align="center"><b>Agenda del día del veterinario</b></p></td>
+    <td width="50%"><img src="docs/capturas/veterinario-atencion.png" alt="Atención de un paciente"><p align="center"><b>Atención: alerta de alergia y pestañas clínicas</b></p></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/capturas/laboratorio-ordenes.png" alt="Órdenes de laboratorio"><p align="center"><b>Laboratorio: órdenes urgentes primero</b></p></td>
+    <td width="50%"><img src="docs/capturas/peluqueria-agenda.png" alt="Agenda de peluquería"><p align="center"><b>Peluquería con cupos propios</b></p></td>
+  </tr>
+</table>
+
+### Farmacia y facturación
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/capturas/farmacia-inventario.png" alt="Inventario de farmacia"><p align="center"><b>Inventario con alertas de stock mínimo (RN-04)</b></p></td>
+    <td width="50%"><img src="docs/capturas/caja-facturar.png" alt="Factura consolidada"><p align="center"><b>Factura consolidada sin doble cobro</b></p></td>
+  </tr>
+</table>
+
+### Portales y administración
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/capturas/portal-panel.png" alt="Portal del propietario"><p align="center"><b>Portal del propietario</b></p></td>
+    <td width="50%"><img src="docs/capturas/portal-carne-vacunas.png" alt="Carné de vacunas"><p align="center"><b>Carné de vacunas con próxima dosis (RN-01)</b></p></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/capturas/proveedor-ordenes.png" alt="Portal del proveedor"><p align="center"><b>Portal del proveedor</b></p></td>
+    <td width="50%"><img src="docs/capturas/admin-tablero.png" alt="Tablero administrativo"><p align="center"><b>Tablero administrativo con Chart.js</b></p></td>
+  </tr>
+</table>
+
+---
+
+## 📏 Reglas de negocio
+
+Se validan en la capa de servicio de cada microservicio y tienen pruebas automatizadas.
+
+| ID | Regla | Cómo la aplica el sistema |
+|---|---|---|
+| **RN-01** | Esquema de vacunación con fechas | Al aplicar una dosis calcula la fecha de la siguiente según la especie y alerta las vencidas |
+| **RN-02** | No despachar sin fórmula vigente | Farmacia solo entrega lo formulado y vigente; la fórmula se bloquea si la mascota es alérgica |
+| **RN-03** | Cupos por veterinario | No se agenda sin cupo ni en una franja ya ocupada |
+| **RN-04** | Inventario FEFO | El stock por lote nunca queda negativo; sale primero el lote que vence antes |
+
+---
+
+## 🏗️ Arquitectura
+
+Cinco microservicios independientes, cada uno con su propia base de datos, y una aplicación web que los consume propagando el token JWT de la sesión.
+
+```mermaid
+flowchart TB
+    U["👥 Usuarios<br/>10 roles"] --> W["vetcare-web :8080<br/>Thymeleaf + Bootstrap 5 + Chart.js"]
+    W -->|REST + JWT| P["ms-pacientes :8081"]
+    W -->|REST + JWT| A["ms-agenda :8082"]
+    W -->|REST + JWT| H["ms-historia-clinica :8083"]
+    W -->|REST + JWT| F["ms-farmacia :8084"]
+    W -->|REST + JWT| B["ms-facturacion :8085"]
+    P --- DP[("vetcare_pacientes")]
+    A --- DA[("vetcare_agenda")]
+    H --- DH[("vetcare_historia")]
+    F --- DF[("vetcare_farmacia")]
+    B --- DB[("vetcare_facturacion")]
+    F -. "¿fórmula vigente?" .-> H
+    B -. "ítems por facturar" .-> A & H & F
+```
+
+| Módulo | Puerto | Base de datos | Responsabilidad | Swagger |
 |---|---|---|---|---|
-| `vetcare-common` | *(Librería)* | *(N/A)* | Seguridad JWT (`NimbusJwtEncoder`/`Decoder`), `Rol` (10 roles), `ErrorRespuesta`, `@RestControllerAdvice`, propagación de token en `RestClient`, `AuditoriaService`. | N/A |
-| `ms-pacientes` | `8081` | `vetcare_pacientes` | Autenticación (`/api/auth/login`, `/api/auth/me`), gestión de usuarios (10 roles), propietarios, mascotas (con alergias RN-02 y edad calculada) y portal del propietario. | [http://localhost:8081/swagger-ui.html](http://localhost:8081/swagger-ui.html) |
-| `ms-agenda` | `8082` | `vetcare_agenda` | Horarios y cupos diarios por veterinario (RN-03), disponibilidad de franjas, agendamiento/reprogramación/cancelación/check-in de citas, peluquería y recordatorios `@Scheduled`. | [http://localhost:8082/swagger-ui.html](http://localhost:8082/swagger-ui.html) |
-| `ms-historia-clinica` | `8083` | `vetcare_historia` | Documento único `HistoriaClinica` por mascota, consultas médicas inmutables al cerrar, signos vitales, órdenes de laboratorio, fórmulas con validación de alergias y vigencia (RN-02), vacunación con cálculo automático de próxima dosis (RN-01), hospitalización (cubículos `C-01`..`C-06`) y adjuntos. | [http://localhost:8083/swagger-ui.html](http://localhost:8083/swagger-ui.html) |
-| `ms-farmacia` | `8084` | `vetcare_farmacia` | Catálogo de medicamentos, lotes con fecha de vencimiento, kardex de movimientos, despacho atómico con validación de fórmula vigente (RN-02) y descuento FEFO (RN-04), alertas de stock mínimo, proveedores y órdenes de compra. | [http://localhost:8084/swagger-ui.html](http://localhost:8084/swagger-ui.html) |
-| `ms-facturacion` | `8085` | `vetcare_facturacion` | Catálogo de tarifas con historial, facturación consolidada (consulta + laboratorio + farmacia + hospitalización + peluquería sin doble cobro), descuentos (>20% exige `ADMINISTRADOR`), pagos mixtos/abonos, anulación con reversión de ítems, caja diaria y tablero administrativo. | [http://localhost:8085/swagger-ui.html](http://localhost:8085/swagger-ui.html) |
-| `vetcare-web` | `8080` | *(Sin BD)* | Aplicación web monolítica Thymeleaf + Bootstrap 5 + Chart.js que consume los 5 microservicios vía `RestClient` propagando el JWT de sesión y adaptando el menú lateral según los 10 roles. | [http://localhost:8080/login](http://localhost:8080/login) |
+| `vetcare-common` | — | — | Seguridad JWT, roles, manejo de errores, auditoría y cliente REST compartido | — |
+| `ms-pacientes` | 8081 | `vetcare_pacientes` | Inicio de sesión, usuarios, propietarios y mascotas | [/swagger-ui.html](http://localhost:8081/swagger-ui.html) |
+| `ms-agenda` | 8082 | `vetcare_agenda` | Horarios, cupos, citas y peluquería | [/swagger-ui.html](http://localhost:8082/swagger-ui.html) |
+| `ms-historia-clinica` | 8083 | `vetcare_historia` | Consultas, signos vitales, vacunas, laboratorio, fórmulas y hospitalización | [/swagger-ui.html](http://localhost:8083/swagger-ui.html) |
+| `ms-farmacia` | 8084 | `vetcare_farmacia` | Medicamentos, lotes, despacho FEFO, kardex y proveedores | [/swagger-ui.html](http://localhost:8084/swagger-ui.html) |
+| `ms-facturacion` | 8085 | `vetcare_facturacion` | Tarifas, facturas consolidadas, pagos y caja | [/swagger-ui.html](http://localhost:8085/swagger-ui.html) |
+| `vetcare-web` | 8080 | — | Interfaz web para los 10 roles | [/login](http://localhost:8080/login) |
 
 ---
 
-## 2. Configuración de MongoDB Atlas (Clúster Gratuito M0) y `.env`
+## 🛠️ Tecnologías
 
-1. Ingresa a [https://cloud.mongodb.com](https://cloud.mongodb.com) y crea un proyecto nuevo.
-2. Crea un clúster gratuito **M0** (AWS / Google Cloud / Azure).
-3. En **Database Access**, crea un usuario de base de datos con permisos de lectura y escritura (`readWriteAnyDatabase`).
-4. En **Network Access**, agrega tu IP actual (o `0.0.0.0/0` para pruebas locales).
-5. En **Database -> Connect -> Drivers**, copia tu cadena de conexión `mongodb+srv://...` (sin incluir nombre de base de datos al final, ya que cada microservicio agrega automáticamente `/vetcare_pacientes`, `/vetcare_agenda`, `/vetcare_historia`, `/vetcare_farmacia` y `/vetcare_facturacion`).
-6. En la raíz del proyecto, crea el archivo `.env` a partir de `.env.example`:
+| Área | Tecnologías |
+|---|---|
+| Backend | Java 17, Spring Boot 4.1, Spring Security (OAuth2 Resource Server, JWT HS256), Spring Data MongoDB |
+| Base de datos | MongoDB Atlas (una base por microservicio) |
+| Frontend | Thymeleaf, Bootstrap 5, Chart.js |
+| Documentación de API | springdoc-openapi (Swagger UI) |
+| Pruebas | JUnit 5, Mockito |
+| Construcción | Maven (wrapper incluido), proyecto multimódulo |
+| Despliegue | Docker, Render (Blueprint) |
+
+---
+
+## 📂 Estructura del proyecto
+
+```
+vetcare/
+├── vetcare-common/        # Librería compartida: seguridad JWT, roles, errores, auditoría
+├── ms-pacientes/          # Autenticación, usuarios, propietarios y mascotas
+├── ms-agenda/             # Horarios, cupos, citas y peluquería
+├── ms-historia-clinica/   # Historia clínica, vacunas, laboratorio, fórmulas, hospitalización
+├── ms-farmacia/           # Inventario, lotes FEFO, despachos y proveedores
+├── ms-facturacion/        # Tarifas, facturas, pagos y caja
+├── vetcare-web/           # Aplicación web Thymeleaf
+├── docs/
+│   ├── specs/HU-VetCare-SDD.md   # Las 80 historias de usuario con criterios Gherkin
+│   └── capturas/                 # Imágenes de este README
+├── Dockerfile             # Imagen única; APP_MODULE elige qué módulo arrancar
+├── render.yaml            # Blueprint de Render: un servicio por módulo
+└── pom.xml                # POM padre multimódulo
+```
+
+Cada microservicio sigue la misma organización: `controller` → `service` → `repository`, con `dto`, `model`, `client` (llamadas a otros servicios) y `config`.
+
+---
+
+## 💻 Ejecución local
+
+### Requisitos
+
+- JDK 17 o superior
+- MongoDB (Atlas o local)
+
+### 1. Configurar el `.env`
+
+Crea un archivo `.env` en la raíz a partir de `.env.example`:
 
 ```properties
 MONGODB_URI=mongodb+srv://<usuario>:<password>@<cluster>.mongodb.net
-JWT_SECRET=VetCareClaveSecretaSuperSeguraMinimo32Caracteres2026*
+JWT_SECRET=una-clave-larga-de-al-menos-32-caracteres
 DATOS_SEMILLA=true
 ```
 
-> **Nota:** El archivo `.env` está excluido en `.gitignore` para nunca subir credenciales al repositorio.
+> [!IMPORTANT]
+> El `.env` está en `.gitignore`: nunca subas credenciales al repositorio.
+> No pongas el nombre de la base al final de la URI; cada microservicio usa la suya.
 
----
-
-## 3. Compilación y Ejecución de Pruebas Unitarias
-
-Usa siempre el **Maven Wrapper** incluido en la raíz del proyecto:
+### 2. Compilar y probar
 
 ```powershell
 .\mvnw.cmd clean install
 ```
 
-Este comando compila los 7 módulos en orden (`vetcare-common`, `ms-pacientes`, `ms-agenda`, `ms-historia-clinica`, `ms-farmacia`, `ms-facturacion`, `vetcare-web`) y ejecuta las pruebas unitarias JUnit 5 + Mockito (HU-077) que verifican:
-- **RN-01**: Cálculo automático de próxima dosis según esquema de vacunación por especie y rechazo de vacunas fuera de esquema.
-- **RN-02**: Detección de alergias de la mascota al formular medicamentos y validación de vigencia de fórmula médica en el despacho.
-- **RN-03**: Control de cupos diarios por veterinario, validación de horario, no solapamiento de franjas y liberación de cupo al cancelar.
-- **RN-04**: Descuento FEFO (primero el lote más próximo a vencer), despacho atómico cuando el stock es insuficiente y alerta de stock mínimo.
-- **Facturación**: Consolidación sin doble cobro, restricción de descuentos > 20 % a `ADMINISTRADOR` y reversión de ítems al anular.
+### 3. Arrancar los servicios
+
+Inicia cada módulo en este orden (desde su carpeta, o desde el Boot Dashboard de Spring Tools):
+
+```powershell
+java -jar ms-pacientes\target\ms-pacientes-1.jar
+java -jar ms-agenda\target\ms-agenda-1.jar
+java -jar ms-historia-clinica\target\ms-historia-clinica-1.jar
+java -jar ms-farmacia\target\ms-farmacia-1.jar
+java -jar ms-facturacion\target\ms-facturacion-1.jar
+java -jar vetcare-web\target\vetcare-web-1.jar
+```
+
+Abre **http://localhost:8080** y comprueba el estado de cada servicio en `http://localhost:808X/actuator/health`.
 
 ---
 
-## 4. Ejecución desde Spring Tools for Eclipse 5.4.0
+## 👤 Usuarios de prueba
 
-1. Abre **Spring Tools for Eclipse** y selecciona `File -> Import -> Maven -> Existing Maven Projects`, apuntando a la carpeta raíz `vetcare`.
-2. Abre la vista **Boot Dashboard** (`Window -> Show View -> Other -> Spring -> Boot Dashboard`).
-3. Inicia las 6 aplicaciones en este orden recomendado:
-   1. `ms-pacientes` (puerto `8081`)
-   2. `ms-agenda` (puerto `8082`)
-   3. `ms-historia-clinica` (puerto `8083`)
-   4. `ms-farmacia` (puerto `8084`)
-   5. `ms-facturacion` (puerto `8085`)
-   6. `vetcare-web` (puerto `8080`)
-4. Verifica el estado de salud (`{"status":"UP"}`) en:
-   - `http://localhost:8081/actuator/health`
-   - `http://localhost:8082/actuator/health`
-   - `http://localhost:8083/actuator/health`
-   - `http://localhost:8084/actuator/health`
-   - `http://localhost:8085/actuator/health`
-   - `http://localhost:8080/actuator/health`
+Con `DATOS_SEMILLA=true`, al arrancar con bases vacías se cargan 10 usuarios de prueba. La página de inicio de sesión tiene un botón de acceso rápido para cada uno.
+
+**Contraseña para todos:** `Vetcare123*`
+
+| Rol | Correo | Página inicial |
+|---|---|---|
+| Administrador | `admin@vetcare.com` | `/admin/tablero` |
+| Recepcionista | `recepcion@vetcare.com` | `/recepcion/agenda` |
+| Veterinario | `vet@vetcare.com` | `/veterinario/mi-agenda` |
+| Auxiliar | `auxiliar@vetcare.com` | `/auxiliar/hospitalizados` |
+| Laboratorio | `lab@vetcare.com` | `/laboratorio/ordenes` |
+| Farmacia | `farmacia@vetcare.com` | `/farmacia/inventario` |
+| Peluquería | `peluqueria@vetcare.com` | `/peluqueria/agenda` |
+| Cajero | `caja@vetcare.com` | `/caja/facturar` |
+| Propietario | `propietario@vetcare.com` | `/portal/mi-panel` |
+| Proveedor | `proveedor@vetcare.com` | `/proveedor/mis-ordenes` |
+
+<details>
+<summary><b>🧭 Recorrido completo de prueba (de la cita a la factura)</b></summary>
+
+1. **Recepcionista:** en `/recepcion/mascotas` verifica que Max tiene alergia a la penicilina; en `/recepcion/agenda` haz check-in de una cita.
+2. **Auxiliar:** en `/auxiliar/signos-vitales` registra peso, temperatura y frecuencias de la cita en espera.
+3. **Veterinario:** en `/veterinario/mi-agenda` pulsa **Atender Paciente** sobre Max.
+   - Observa la alerta roja de alergia.
+   - **Fórmula (RN-02):** intenta formular amoxicilina y comprueba el bloqueo por alergia; luego formula cefalexina.
+   - **Vacunación (RN-01):** aplica la séxtuple canina y revisa la próxima dosis calculada.
+   - **Laboratorio:** solicita un examen.
+   - **Consulta:** registra el diagnóstico y cierra la consulta (queda inmutable).
+4. **Laboratorio:** en `/laboratorio/ordenes` registra el resultado de la orden.
+5. **Farmacia:** en `/farmacia/despachar` despacha la fórmula vigente y revisa en el kardex que salió primero el lote más próximo a vencer (RN-04).
+6. **Proveedor y farmacia:** confirma la entrega de la orden de compra y recíbela en farmacia.
+7. **Peluquería:** finaliza la cita de baño en `/peluqueria/agenda`.
+8. **Cajero:** abre caja en `/caja/apertura-cierre`, factura a Max en `/caja/facturar` (descuentos mayores al 20 % exigen administrador) y registra el pago.
+9. **Propietario:** en `/portal/mi-panel` revisa el carné de vacunas, los documentos y las facturas.
+10. **Administrador:** en `/admin/tablero` revisa los indicadores y las gráficas.
+
+</details>
 
 ---
 
-## 5. Usuarios de Prueba (Datos Semilla Automáticos — 10 Roles)
+## 🚀 Despliegue en Render
 
-Con `DATOS_SEMILLA=true`, al iniciar los microservicios en bases vacías se cargan automáticamente los 10 usuarios de prueba (y en `http://localhost:8080/login` aparece el panel de **Acceso Rápido Demo** de 1 clic):
+El proyecto se despliega con un **Blueprint** (`render.yaml`) que crea **un servicio por módulo**. Cada JVM de Spring Boot necesita unos 180 MB, así que los 6 juntos (~1 GB) no caben en los 512 MB de una instancia gratuita; por separado, cada uno cabe con margen.
 
-| Rol (`Rol` enum) | Correo Electrónico | Contraseña | ID Usuario | Vínculo Semilla | Ruta Inicial en `vetcare-web` |
-|---|---|---|---|---|---|
-| `ADMINISTRADOR` | `admin@vetcare.com` | `Vetcare123*` | `U-ADMIN` | Acceso total | `/admin/tablero` |
-| `RECEPCIONISTA` | `recepcion@vetcare.com` | `Vetcare123*` | `U-RECEP` | Recepción y sala | `/recepcion/agenda` |
-| `VETERINARIO` | `vet@vetcare.com` | `Vetcare123*` | `V-01` | Dr. Alejandro Vargas | `/veterinario/mi-agenda` |
-| `AUXILIAR` | `auxiliar@vetcare.com` | `Vetcare123*` | `U-AUX` | Enfermería y triage | `/auxiliar/hospitalizados` |
-| `LABORATORIO` | `lab@vetcare.com` | `Vetcare123*` | `U-LAB` | Laboratorio clínico | `/laboratorio/ordenes` |
-| `FARMACIA` | `farmacia@vetcare.com` | `Vetcare123*` | `U-FARM` | Regente de farmacia | `/farmacia/inventario` |
-| `PELUQUERIA` | `peluqueria@vetcare.com` | `Vetcare123*` | `U-PELU` | Estilista canino/felino | `/peluqueria/agenda` |
-| `CAJERO` | `caja@vetcare.com` | `Vetcare123*` | `U-CAJA` | Caja y facturación | `/caja/facturar` |
-| `PROPIETARIO` | `propietario@vetcare.com` | `Vetcare123*` | `U-PROP` | `P-001` (María Gómez: Max y Luna) | `/portal/mi-panel` |
-| `PROVEEDOR` | `proveedor@vetcare.com` | `Vetcare123*` | `U-PROV` | `PROV-001` (Distribuidora VetAndina) | `/proveedor/mis-ordenes` |
+| Servicio en Render | Módulo |
+|---|---|
+| `vetcare-uts` | `vetcare-web` |
+| `vetcare-uts-pacientes` | `ms-pacientes` |
+| `vetcare-uts-agenda` | `ms-agenda` |
+| `vetcare-uts-historia` | `ms-historia-clinica` |
+| `vetcare-uts-farmacia` | `ms-farmacia` |
+| `vetcare-uts-facturacion` | `ms-facturacion` |
+
+**Pasos:**
+
+1. En MongoDB Atlas → **Network Access**, permite `0.0.0.0/0` (Render no tiene IP fija).
+2. En Render → **New → Blueprint**, elige este repositorio.
+3. En **Environment Groups → vetcare-secretos**, agrega `MONGODB_URI` con la cadena de Atlas y guarda con **Save, rebuild, and deploy**.
+4. Si Render asigna a algún servicio una URL distinta a `https://<nombre>.onrender.com`, corrígela en el grupo **vetcare-urls**.
+
+El `Dockerfile` construye todos los módulos y la variable `APP_MODULE` define cuál arranca cada servicio.
 
 ---
 
-## 6. Guía Paso a Paso de Prueba End-to-End (Flujo Completo de 12 Pasos)
+## 🧪 Pruebas
 
-1. **Login como Recepcionista (`recepcion@vetcare.com`)**:
-   - Ingresa en `http://localhost:8080/login` usando el botón rápido **Recepcionista**.
-   - Revisa en `/recepcion/mascotas` que **Max (`MASC-001`)** tiene registrada la alergia a **Penicilina** (RN-02) y en `/recepcion/agenda` verifica que la cita `CITA-001` está en estado `EN_ESPERA` y `CITA-002` en `CONFIRMADA` (haz clic en **Check-in Sala** si deseas pasar otra mascota a espera).
-2. **Triage de Signos Vitales como Auxiliar (`auxiliar@vetcare.com`)**:
-   - Entra a `/auxiliar/signos-vitales`, registra peso (`28.5 kg`), temperatura (`38.5 °C`), frecuencia cardíaca (`92 lpm`) y respiratoria (`24 rpm`) para la cita en espera.
-3. **Atención Clínica, Vacunación (RN-01) y Fórmula (RN-02) como Veterinario (`vet@vetcare.com`)**:
-   - En `/veterinario/mi-agenda`, haz clic en **Atender Paciente** sobre la cita de **Max**.
-   - Verifica el **banner rojo de alergia a Penicilina**.
-   - En la pestaña **3. Fórmula Médica (RN-02)**: intenta formular `MED-001 (Amoxicilina / Penicilina)` sin marcar la casilla de confirmación médica y observa el bloqueo `422 ALERGIA_DETECTADA`; luego marca la confirmación o selecciona `MED-002 (Cefalexina)` y emite la fórmula con vigencia de 30 días.
-   - En la pestaña **4. Vacunación (RN-01)**: aplica una dosis de `Séxtuple Canina` y comprueba cómo se calcula automáticamente la fecha de la próxima dosis a `+21 días`.
-   - En la pestaña **2. Laboratorio**: solicita un examen urgente o normal.
-   - En la pestaña **1. Consulta y Cierre**: registra el diagnóstico y haz clic en **Cerrar Consulta (Inmutable)**.
-4. **Resultados de Laboratorio (`lab@vetcare.com`)**:
-   - En `/laboratorio/ordenes`, observa que las órdenes `URGENTE` aparecen primero. Registra el resultado de `LAB-001` y completa la orden.
-5. **Despacho FEFO en Farmacia (`farmacia@vetcare.com`)**:
-   - En `/farmacia/despachar`, selecciona la fórmula vigente (`FORM-001`) y haz clic en **Despachar Pendientes**.
-   - Entra a `/farmacia/kardex/MED-002` y verifica que el sistema descontó primero del lote más próximo a vencer (`LOTE-201`, regla **RN-04 FEFO**) y registró el movimiento de salida en el kardex.
-6. **Portal del Proveedor (`proveedor@vetcare.com`) y Recepción de Orden (`farmacia@vetcare.com`)**:
-   - Como **Proveedor** en `/proveedor/mis-ordenes`, confirma la fecha de entrega estimada de la orden `OC-0001`.
-   - De vuelta como **Regente de Farmacia** en `/farmacia/proveedores`, recibe la mercancía ingresando el nuevo lote y verifica el incremento de stock.
-7. **Peluquería y Spa (`peluqueria@vetcare.com`)**:
-   - En `/peluqueria/agenda`, finaliza la cita `CITA-PELU-001` registrando las observaciones del baño medicado; el servicio queda listo para facturar.
-8. **Apertura de Caja y Facturación Consolidada (`caja@vetcare.com`)**:
-   - En `/caja/apertura-cierre`, abre el turno de caja con monto inicial.
-   - En `/caja/facturar`, selecciona a **Max (`MASC-001`)**: verás consolidados automáticamente la consulta cerrada, el examen de laboratorio, el despacho de farmacia y el servicio de peluquería.
-   - Genera la factura consolidada, intenta aplicar un descuento de `25%` (verás que exige rol `ADMINISTRADOR`), aplica un descuento de `10%`, registra el pago y usa el botón **Imprimir / PDF**.
-9. **Portal del Propietario (`propietario@vetcare.com`)**:
-   - En `/portal/mi-panel`, consulta tus mascotas (**Max** y **Luna**), abre el **Carné de Vacunas** imprimible (`/portal/mascota/MASC-001/carne`), revisa **Fórmulas y Exámenes** (`/portal/mascota/MASC-001/documentos`), solicita una nueva cita en `/portal/solicitar-cita` y consulta tus facturas en `/portal/mis-facturas`.
-10. **Tablero Administrativo con Chart.js (`admin@vetcare.com`)**:
-    - En `/admin/tablero`, visualiza los KPIs consolidados, las 2 gráficas interactivas de **Chart.js** y la tabla de porcentaje de ocupación de cupos por veterinario (`HU-073`).
+```powershell
+.\mvnw.cmd test
+```
 
+Pruebas unitarias con JUnit 5 y Mockito para cada microservicio:
+
+- **RN-01:** cálculo de la próxima dosis y rechazo de vacunas fuera de esquema.
+- **RN-02:** detección de alergias al formular y vigencia de la fórmula al despachar.
+- **RN-03:** control de cupos, horario, franjas sin solapamiento y liberación al cancelar.
+- **RN-04:** descuento FEFO, despacho atómico con stock insuficiente y alerta de stock mínimo.
+- **Facturación:** consolidación sin doble cobro, límite de descuentos y reversión al anular.
+
+---
+
+## 📋 Metodología: Scrum + SDD
+
+El proyecto se construyó con **Scrum** en 4 sprints de una semana (3 de noviembre – 1 de diciembre de 2026) y con **Spec-Driven Development**: cada historia de usuario se especificó con criterios de aceptación en Gherkin antes de programarla.
+
+| Sprint | Fechas | Épicas |
+|---|---|---|
+| 1 | 3 – 9 nov | Seguridad, usuarios y roles · Pacientes y propietarios |
+| 2 | 10 – 16 nov | Agenda, citas y cupos · Historia clínica y vacunación |
+| 3 | 17 – 23 nov | Laboratorio, fórmulas y hospitalización · Farmacia e inventario |
+| 4 | 24 nov – 1 dic | Facturación y caja · Portal, reportes y despliegue |
+
+**80 historias de usuario · 8 épicas · 1.112 puntos.** La especificación completa está en [`docs/specs/HU-VetCare-SDD.md`](docs/specs/HU-VetCare-SDD.md).
+
+---
+
+## 👥 Equipo
+
+| Integrante | Rol |
+|---|---|
+| **Bryan Garcia** | Gerente del proyecto · Scrum Master |
+| **Alejandro Gonzalez** | Scrum Master · Desarrollador |
+| **Gabriel Ramirez** | Desarrollador |
+| **Julian Barney Jaimes** | Product Owner · Director |
+
+<div align="center">
+
+**Tecnología en Desarrollo de Sistemas Informáticos**<br>
+Facultad de Ciencias Naturales e Ingenierías · Unidades Tecnológicas de Santander (UTS)<br>
+Bucaramanga, 2026
+
+</div>
