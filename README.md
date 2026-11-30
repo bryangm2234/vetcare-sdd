@@ -30,11 +30,11 @@ con una **historia clínica única por mascota**.
   <tr>
     <td align="center" width="200">
       <h3>👨‍💻<br>Bryan Garcia</h3>
-      Gerente del proyecto<br>Scrum Master
+      Scrum Master
     </td>
     <td align="center" width="200">
       <h3>👨‍💻<br>Alejandro Gonzalez</h3>
-      Scrum Master<br>Desarrollador
+    Desarrollador
     </td>
     <td align="center" width="200">
       <h3>👨‍💻<br>Gabriel Ramirez</h3>
