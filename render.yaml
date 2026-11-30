@@ -1,13 +1,108 @@
+# VetCare en Render (plan gratuito): un servicio por módulo.
+# Cada JVM de Spring Boot necesita ~180 MB, así que los 6 juntos (~1 GB) no caben
+# en los 512 MB de una sola instancia gratuita; por separado, cada uno cabe con margen.
+#
+# Las URLs públicas siguen el patrón https://<name>.onrender.com. Si Render le asigna
+# a algún servicio un nombre distinto (por ejemplo con un sufijo), actualiza la URL
+# correspondiente en el grupo "vetcare-urls" del panel de Render.
+
+envVarGroups:
+  - name: vetcare-secretos
+    envVars:
+      - key: MONGODB_URI
+        sync: false          # se pega a mano en el panel de Render (cadena de MongoDB Atlas)
+      - key: JWT_SECRET
+        generateValue: true  # el mismo secreto para los 6 servicios
+      - key: DATOS_SEMILLA
+        value: "true"
+  - name: vetcare-urls
+    envVars:
+      # Usadas por los microservicios
+      - key: PACIENTES_URL
+        value: https://vetcare-uts-pacientes.onrender.com
+      - key: AGENDA_URL
+        value: https://vetcare-uts-agenda.onrender.com
+      - key: HISTORIA_URL
+        value: https://vetcare-uts-historia.onrender.com
+      - key: FARMACIA_URL
+        value: https://vetcare-uts-farmacia.onrender.com
+      - key: FACTURACION_URL
+        value: https://vetcare-uts-facturacion.onrender.com
+      # Usadas por vetcare-web
+      - key: MS_PACIENTES_URL
+        value: https://vetcare-uts-pacientes.onrender.com
+      - key: MS_AGENDA_URL
+        value: https://vetcare-uts-agenda.onrender.com
+      - key: MS_HISTORIA_URL
+        value: https://vetcare-uts-historia.onrender.com
+      - key: MS_FARMACIA_URL
+        value: https://vetcare-uts-farmacia.onrender.com
+      - key: MS_FACTURACION_URL
+        value: https://vetcare-uts-facturacion.onrender.com
+
 services:
   - type: web
-    name: vetcare-app
+    name: vetcare-uts
     runtime: docker
     plan: free
     healthCheckPath: /actuator/health
     envVars:
-      - key: MONGODB_URI
-        sync: false
-      - key: JWT_SECRET
-        generateValue: true
-      - key: DATOS_SEMILLA
-        value: "true"
+      - key: APP_MODULE
+        value: vetcare-web
+      - fromGroup: vetcare-secretos
+      - fromGroup: vetcare-urls
+
+  - type: web
+    name: vetcare-uts-pacientes
+    runtime: docker
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: APP_MODULE
+        value: ms-pacientes
+      - fromGroup: vetcare-secretos
+      - fromGroup: vetcare-urls
+
+  - type: web
+    name: vetcare-uts-agenda
+    runtime: docker
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: APP_MODULE
+        value: ms-agenda
+      - fromGroup: vetcare-secretos
+      - fromGroup: vetcare-urls
+
+  - type: web
+    name: vetcare-uts-historia
+    runtime: docker
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: APP_MODULE
+        value: ms-historia-clinica
+      - fromGroup: vetcare-secretos
+      - fromGroup: vetcare-urls
+
+  - type: web
+    name: vetcare-uts-farmacia
+    runtime: docker
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: APP_MODULE
+        value: ms-farmacia
+      - fromGroup: vetcare-secretos
+      - fromGroup: vetcare-urls
+
+  - type: web
+    name: vetcare-uts-facturacion
+    runtime: docker
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: APP_MODULE
+        value: ms-facturacion
+      - fromGroup: vetcare-secretos
+      - fromGroup: vetcare-urls

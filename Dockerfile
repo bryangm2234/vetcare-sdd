@@ -47,7 +47,8 @@ RENDER_PORT="${PORT:-8080}"\n\
 JVM_OPTS="-XX:+UseSerialGC -Xms48m -Xmx96m -Xss256k -XX:TieredStopAtLevel=1"\n\
 if [ -n "$APP_MODULE" ] && [ "$APP_MODULE" != "ALL" ]; then\n\
   echo "Iniciando modulo individual: $APP_MODULE en puerto $RENDER_PORT"\n\
-  exec java $JVM_OPTS -Dserver.port=$RENDER_PORT -jar "/app/${APP_MODULE}.jar"\n\
+  SINGLE_OPTS="-XX:+UseSerialGC -XX:MaxRAMPercentage=50 -Xss512k -XX:TieredStopAtLevel=1 -XX:ReservedCodeCacheSize=32m -XX:MaxMetaspaceSize=128m -Dspring.jmx.enabled=false"\n\
+  exec java $SINGLE_OPTS -Dserver.port=$RENDER_PORT -jar "/app/${APP_MODULE}.jar"\n\
 else\n\
   echo "Iniciando microservicios VetCare en background (8081-8085)..."\n\
   java $JVM_OPTS -Dserver.port=8081 -jar /app/ms-pacientes.jar &\n\
