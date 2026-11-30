@@ -1,6 +1,7 @@
 package com.vetcare.web.controller;
 
 import com.vetcare.web.client.AgendaWebClient;
+import com.vetcare.web.client.TiposCita;
 import com.vetcare.web.client.HistoriaWebClient;
 import com.vetcare.web.client.PacientesWebClient;
 import lombok.RequiredArgsConstructor;
@@ -197,13 +198,16 @@ public class RecepcionWebController {
                               @RequestParam String tipo,
                               @RequestParam String motivo,
                               RedirectAttributes ra) {
+        // Peluquería es a la vez un "profesional" y un tipo de cita: si se elige en cualquiera
+        // de los dos campos, la cita es de peluquería.
+        boolean peluqueria = TiposCita.esPeluqueria(profesionalId) || TiposCita.esPeluqueria(tipo);
         Map<String, Object> payload = new HashMap<>();
         payload.put("mascotaId", mascotaId);
-        payload.put("veterinarioId", profesionalId);
+        payload.put("veterinarioId", peluqueria ? TiposCita.PELUQUERIA : profesionalId);
         payload.put("fecha", fecha);
         payload.put("hora", horaInicio);
-        payload.put("tipo", tipo);
-        payload.put("motivo", motivo);
+        payload.put("tipo", peluqueria ? TiposCita.PELUQUERIA : TiposCita.CONSULTA);
+        payload.put("motivo", TiposCita.motivoConTipo(tipo, motivo));
 
         agendaWebClient.agendarCita(payload);
         ra.addFlashAttribute("mensajeExito", "Cita agendada exitosamente.");

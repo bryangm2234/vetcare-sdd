@@ -179,11 +179,11 @@ public class CajaPortalProveedorAdminWebController {
                                       RedirectAttributes ra) {
         Map<String, Object> payload = new HashMap<>();
         payload.put("mascotaId", mascotaId);
-        payload.put("veterinarioId", "PELUQUERIA".equals(tipo) ? "PELUQUERIA" : veterinarioId);
+        payload.put("veterinarioId", TiposCita.esPeluqueria(tipo) ? TiposCita.PELUQUERIA : veterinarioId);
         payload.put("fecha", fecha);
         payload.put("hora", hora);
-        payload.put("tipo", tipo);
-        payload.put("motivo", motivo);
+        payload.put("tipo", TiposCita.paraAgenda(tipo));
+        payload.put("motivo", TiposCita.motivoConTipo(tipo, motivo));
 
         agendaWebClient.solicitarCitaPortal(payload);
         ra.addFlashAttribute("mensajeExito", "Solicitud de cita registrada exitosamente.");
@@ -303,7 +303,7 @@ public class CajaPortalProveedorAdminWebController {
         payload.put("horaFin", horaFin);
         payload.put("duracionCitaMin", duracionCitaMin);
         payload.put("cuposDiarios", cuposDiarios);
-        payload.put("tipo", tipo);
+        payload.put("tipo", TiposCita.paraAgenda(tipo));
         agendaWebClient.configurarHorario(veterinarioId, payload);
         ra.addFlashAttribute("mensajeExito", "Horario y cupos diarios configurados exitosamente (RN-03).");
         return "redirect:/admin/horarios";
