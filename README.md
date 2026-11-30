@@ -173,9 +173,9 @@ flowchart TB
     H --- DH[("vetcare_historia")]
     F --- DF[("vetcare_farmacia")]
     B --- DB[("vetcare_facturacion")]
-    F -. "¿fórmula vigente?" .-> H
-    B -. "ítems por facturar" .-> A & H & F
 ```
+
+Los microservicios también se consultan entre sí: por ejemplo, **farmacia** le pregunta a **historia clínica** si la fórmula está vigente antes de despachar, y **facturación** recoge de los demás servicios los ítems pendientes de cobro.
 
 | Módulo | Puerto | Base de datos | Responsabilidad | Swagger |
 |---|---|---|---|---|
