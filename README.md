@@ -24,6 +24,32 @@ con una **historia clínica única por mascota**.
 > La demo está en el plan gratuito de Render: los servicios se duermen tras 15 minutos sin uso.
 > Si al iniciar sesión aparece "Credenciales inválidas", espera 1–2 minutos a que despierten y vuelve a intentar.
 
+## 👥 Equipo
+
+<table align="center">
+  <tr>
+    <td align="center" width="200">
+      <h3>👨‍💻<br>Bryan Garcia</h3>
+      Gerente del proyecto<br>Scrum Master
+    </td>
+    <td align="center" width="200">
+      <h3>👨‍💻<br>Alejandro Gonzalez</h3>
+      Scrum Master<br>Desarrollador
+    </td>
+    <td align="center" width="200">
+      <h3>👨‍💻<br>Gabriel Ramirez</h3>
+      Desarrollador<br>&nbsp;
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="3">
+      <b>Director y Product Owner:</b> Julian Barney Jaimes<br>
+      Tecnología en Desarrollo de Sistemas Informáticos · Facultad de Ciencias Naturales e Ingenierías<br>
+      Unidades Tecnológicas de Santander (UTS) · Bucaramanga, 2026
+    </td>
+  </tr>
+</table>
+
 ---
 
 ## 📑 Contenido
@@ -40,7 +66,6 @@ con una **historia clínica única por mascota**.
 - [Despliegue en Render](#-despliegue-en-render)
 - [Pruebas](#-pruebas)
 - [Metodología](#-metodología-scrum--sdd)
-- [Equipo](#-equipo)
 
 ---
 
@@ -365,21 +390,3 @@ El proyecto se construyó con **Scrum** en 4 sprints de una semana (3 de noviemb
 
 **80 historias de usuario · 8 épicas · 1.112 puntos.** La especificación completa está en [`docs/specs/HU-VetCare-SDD.md`](docs/specs/HU-VetCare-SDD.md).
 
----
-
-## 👥 Equipo
-
-| Integrante | Rol |
-|---|---|
-| **Bryan Garcia** | Gerente del proyecto · Scrum Master |
-| **Alejandro Gonzalez** | Scrum Master · Desarrollador |
-| **Gabriel Ramirez** | Desarrollador |
-| **Julian Barney Jaimes** | Product Owner · Director |
-
-<div align="center">
-
-**Tecnología en Desarrollo de Sistemas Informáticos**<br>
-Facultad de Ciencias Naturales e Ingenierías · Unidades Tecnológicas de Santander (UTS)<br>
-Bucaramanga, 2026
-
-</div>
